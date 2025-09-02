@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'http://localhost:3001/api/locations'; // הנתיב הבסיסי למיקומים
+const BASE_URL = 'http://localhost:3000/api/locations'; // הנתיב הבסיסי למיקומים
 
 /**
  * מאחזר מיקום בודד לפי ה-ID שלו.
@@ -143,15 +143,15 @@ export const fetchUserLocationsPaginated = async ({ userId, page = 1, limit = 6 
   return { items: response.data.items, page, hasMore: response.data.hasMore };
 };
 
-/**
- * מגדיל את מונה הצפיות של מיקום ספציפי.
- * @param {string} locationId - ה-ID של המיקום.
- * @returns {Promise<Object>} - אובייקט המכיל את מספר הצפיות המעודכן.
- */
-export const incrementLocationViews = async (locationId) => {
-  const response = await axios.post(`${BASE_URL}/${locationId}/view`);
-  return response.data;
-};
+// /**
+//  * מגדיל את מונה הצפיות של מיקום ספציפי.
+//  * @param {string} locationId - ה-ID של המיקום.
+//  * @returns {Promise<Object>} - אובייקט המכיל את מספר הצפיות המעודכן.
+//  */
+// export const incrementLocationViews = async (locationId) => {
+//   const response = await axios.post(`${BASE_URL}/${locationId}/view`);
+//   return response.data;
+// };
 
 
 const locationsApi = {
@@ -161,7 +161,7 @@ const locationsApi = {
   deleteLocation,
   fetchLocations,
   fetchUserLocationsPaginated,
-  incrementLocationViews,
+  // incrementLocationViews,
 };
 
 export default locationsApi;

@@ -96,7 +96,8 @@ const AddLocationPage = () => {
 
         if (itemTypeParam === 'location') {
           try {
-            const locationResponse = await axios.get(`http://localhost:3001/api/locations/${paramId}`);
+            //החזרת מיקום בודד לפי id
+            const locationResponse = await axios.get(`http://localhost:3000/api/locations/${paramId}`);
             const locationData = locationResponse.data;
             console.log("AddLocationPage: Loaded existing location data (via type hint):", locationData);
 
@@ -120,7 +121,7 @@ const AddLocationPage = () => {
           }
         } else if (itemTypeParam === 'draft') {
           try {
-            const draftResponse = await axios.get(`http://localhost:3001/api/drafts/${paramId}`);
+            const draftResponse = await axios.get(`http://localhost:3000/api/drafts/${paramId}`);
             const draftData = draftResponse.data.data;
             console.log("AddLocationPage: Loaded draft data (via type hint):", draftData);
 
@@ -148,7 +149,7 @@ const AddLocationPage = () => {
         if (!dataLoaded) {
           console.log("AddLocationPage: No specific type hint or previous load failed, attempting both location and draft as fallback.");
           try {
-            const locationResponse = await axios.get(`http://localhost:3001/api/locations/${paramId}`);
+            const locationResponse = await axios.get(`http://localhost:3000/api/locations/${paramId}`);
             const locationData = locationResponse.data;
             console.log("AddLocationPage: Loaded existing location data (fallback):", locationData);
 
@@ -169,7 +170,7 @@ const AddLocationPage = () => {
           } catch (locationErr) {
             console.warn('AddLocationPage: Location not found (fallback), trying to load as draft:', locationErr);
             try {
-              const draftResponse = await axios.get(`http://localhost:3001/api/drafts/${paramId}`);
+              const draftResponse = await axios.get(`http://localhost:3000/api/drafts/${paramId}`);
               const draftData = draftResponse.data.data;
               console.log("AddLocationPage: Loaded draft data (fallback):", draftData);
 
@@ -321,7 +322,7 @@ const AddLocationPage = () => {
             imageUploadFormData.append('images', image);
           });
           try {
-            const uploadRes = await axios.post('http://localhost:3001/api/upload-temp-images', imageUploadFormData, {
+            const uploadRes = await axios.post('http://localhost:3000/api/upload-temp-images', imageUploadFormData, {
               headers: {
                 'Content-Type': 'multipart/form-data',
               },
@@ -347,7 +348,7 @@ const AddLocationPage = () => {
             images: finalImagesForDraft
           }
         };
-        const res = await axios.post('http://localhost:3001/api/drafts', draftPayload);
+        const res = await axios.post('http://localhost:3000/api/drafts', draftPayload);
         setDraftId(res.data.id);
         setAlertDialog({ type: 'success', message: 'Draft saved successfully!' });
       } else if (isEditingExistingLocation) {
@@ -363,10 +364,10 @@ const AddLocationPage = () => {
         console.log("AddLocationPage: isEditingExistingLocation state:", isEditingExistingLocation);
         console.log("AddLocationPage: FormData content (manual inspection might be needed for files):");
         for (let pair of formData.entries()) {
-          console.log(pair[0]+ ', ' + pair[1]);
+          console.log(pair[0] + ', ' + pair[1]);
         }
 
-        const res = await axios.put(`http://localhost:3001/api/locations/${paramId}`, formData, {
+        const res = await axios.put(`http://localhost:3000/api/locations/${paramId}`, formData, {
           headers: {
             'Content-Type': 'multipart/form-data',
           },
@@ -378,7 +379,7 @@ const AddLocationPage = () => {
         navigate('/my-locations');
       } else {
         formData.append('user_id', userId);
-        const res = await axios.post('http://localhost:3001/api/locations', formData, {
+        const res = await axios.post('http://localhost:3000/api/locations', formData, {
           headers: {
             'Content-Type': 'multipart/form-data',
           },
@@ -386,7 +387,7 @@ const AddLocationPage = () => {
         setSuccessMessage('The place was successfully added!');
         // setAlertDialog({ type: 'success', message: 'המקום נוסף בהצלחה!' });
         if (draftId) {
-          await axios.delete(`http://localhost:3001/api/drafts/${draftId}`);
+          await axios.delete(`http://localhost:3000/api/drafts/${draftId}`);
           console.log('Draft deleted after publishing.');
         }
         // Refresh my locations after add
@@ -567,7 +568,7 @@ const AddLocationPage = () => {
               {existingImages.map((imageName, index) => (
                 <div key={imageName || index} className="relative w-24 h-24 border rounded overflow-hidden">
                   <img
-                    src={`http://localhost:3001/uploads/${imageName}`}
+                    src={`http://localhost:3000/uploads/${imageName}`}
                     alt={`Existing image ${index + 1}`}
                     className="w-full h-full object-cover"
                   />

@@ -24,7 +24,7 @@ import { AuthContext } from '../layouts/AuthLayout';
 import {
   Frown, MegaphoneOff, AlertTriangle, Ban, MapPinOff, Copy, Lock, ImageOff, DollarSign, Edit as EditLucide,
 } from 'lucide-react';
-
+import viewsApi from '../api/vi';
 /* ===================== Custom Alert Dialog ===================== */
 const CustomAlertDialog = ({ message, type, onConfirm, onCancel, showCancel = false }) => {
   if (!message) return null;
@@ -135,12 +135,19 @@ const ItemCard = ({
     ? new Date(createdAt).toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: '2-digit' })
     : 'לא סופק';
 
-  const getImageSrc = (imageName) => {
+  const getImageSrc = (imageName, isDraft = false) => {
+    // אם אין שם תמונה, החזר מחרוזת ריקה
     if (!imageName) return '';
+
+    // אם הנתיב הוא כבר URL מלא (כמו Google Photos), החזר אותו כפי שהוא
     if (typeof imageName === 'string' && (imageName.startsWith('http://') || imageName.startsWith('https://'))) {
       return imageName;
     }
-    return `http://localhost:3000/uploads/${imageName}`;
+
+    // בחר את הנתיב הנכון בהתאם לפרמטר isDraft
+    const imagePath = isDraft ? 'uploads/temp' : 'uploads';
+
+    return `http://localhost:3000/${imagePath}/${imageName}`;
   };
 
   /* ===================== Likes (public count) ===================== */
@@ -148,7 +155,9 @@ const ItemCard = ({
     if (!itemId || !itemType) return;
     const fetchPublicLikes = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/votes/${itemType}/${itemId}/likes`);
+        // const res = await fetch(`http://localhost:3000/api/votes/${itemType}/${itemId}/likes`);
+        const res = await fetch(`http://localhost:3000/api/votes/${itemType}/${itemId}/count`);
+
         const data = await res.json();
         setPublicLikes(data.totalLikes ?? 0);
       } catch (err) {
@@ -173,7 +182,7 @@ const ItemCard = ({
         // עדכון לוקאלי
         setPublicLikes((x) => Math.max(0, x - 1));
       } else {
-        await fetch('http://localhost:3001/api/votes', {
+        await fetch('http://localhost:3000/api/votes', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -186,7 +195,7 @@ const ItemCard = ({
         setPublicLikes((x) => x + 1);
       }
       // רענון מ־API (מבטיח סנכרון)
-      const res = await fetch(`http://localhost:3001/api/votes/${itemType}/${itemId}`);
+      const res = await fetch(`http://localhost:3000/api/votes/${itemType}/${itemId}`);
       const data = await res.json();
       setPublicLikes(data.totalLikes ?? 0);
     } catch (err) {
@@ -217,7 +226,7 @@ const ItemCard = ({
       return;
     }
     try {
-      const res = await fetch(`http://localhost:3001/api/${itemType}s/${itemId}?userId=${currentUserId}&role=${isAdmin ? 'admin' : 'user'}`, {
+      const res = await fetch(`http://localhost:3000/api/${itemType}s/${itemId}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
       });
@@ -240,14 +249,17 @@ const ItemCard = ({
   useEffect(() => {
     if (!itemId || !itemType) return;
     const viewedKey = `viewed-${itemType}-${itemId}`;
+
+    // מונע ממונה הצפיות להתעדכן שוב באותו סשן
     if (sessionStorage.getItem(viewedKey) === 'true') return;
     sessionStorage.setItem(viewedKey, 'true');
+
     const updateViews = async () => {
       try {
-        const res = await fetch(`http://localhost:3001/api/${itemType}s/${itemId}/view`, { method: 'POST' });
-        const data = await res.json();
-        if (data.views !== undefined) {
-          setCurrentViews(data.views);
+        // שימוש בפונקציה מה-API במקום ב-fetch ישיר
+        const updatedViews = await viewsApi.updateViewCount({ itemType, itemId });
+        if (updatedViews !== undefined) {
+          setCurrentViews(updatedViews);
         }
       } catch (error) {
         console.error('⚠️ שגיאה בשליחת צפייה:', error);
@@ -255,7 +267,6 @@ const ItemCard = ({
     };
     updateViews();
   }, [itemId, itemType]);
-
   /* ===================== Report ===================== */
   const handleReportSubmit = async () => {
     setReportReasonError('');
@@ -276,7 +287,7 @@ const ItemCard = ({
       return;
     }
     try {
-      const res = await fetch('http://localhost:3001/api/reports', {
+      const res = await fetch('http://localhost:3000/api/reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -786,7 +797,7 @@ const ItemCard = ({
                 >
                   <div className="w-12 h-12 flex items-center justify-center rounded-full bg-rose-600/10 hover:bg-rose-600/20 transition">
                     <FiMail size={22} className="text-rose-600" />
-        
+
                   </div>
                   <span className="text-xs font-medium text-gray-700 mt-1">Email</span>
                 </a>

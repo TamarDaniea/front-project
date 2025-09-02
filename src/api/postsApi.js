@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'http://localhost:3001/api/posts';
+const BASE_URL = 'http://localhost:3000/api/posts';
 
 /**
  * מוחק פוסט ספציפי מהשרת.
@@ -88,8 +88,16 @@ export const fetchPostById = async (postId) => {
  * @returns {Promise<Object>} - אובייקט המכיל את הפוסטים, מספר העמוד, והאם יש עוד פוסטים.
  */
 export const fetchUserPostsPaginated = async ({ userId, page = 1, limit = 6 }) => {
-  const response = await axios.get(`${BASE_URL}/user/${userId}?page=${page}&limit=${limit}`);
-  return { items: response.data.items, page, hasMore: response.data.hasMore };
+  // הפונקציה פונה לנתיב המאוחד עם פרמטרים של שאילתה
+  const url = `${BASE_URL}?userId=${userId}&page=${page}&limit=${limit}`;
+  
+  const response = await axios.get(url);
+  
+  return { 
+    items: response.data.items, 
+    page, 
+    hasMore: response.data.hasMore 
+  };
 };
 
 
@@ -98,7 +106,7 @@ const postsApi = {
   addPost,
   fetchPosts,
   fetchPostById,
-  fetchUserPostsPaginated, // ✅ הוספתי את הפונקציה החדשה
+  fetchUserPostsPaginated, 
 };
 
 export default postsApi;

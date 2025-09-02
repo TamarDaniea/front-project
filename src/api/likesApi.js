@@ -1,41 +1,46 @@
 import axios from 'axios';
-
-const BASE_URL = 'http://localhost:3001/api';
+const BASE_URL = 'http://localhost:3000/api';
 
 /**
  * מבצע לייק או ביטול לייק לפריט.
  * @param {Object} params - פרמטרים לפעולה.
  * @param {string} params.itemId - ה-ID של הפריט.
- * @param {string} params.userId - ה-ID של המשתמש.
- * @param {string} params.itemType - סוג הפריט ('post', 'location', 'review', 'comment').
+ * @param {string} params.itemType - סוג הפריט ('post', 'location', וכו').
  * @param {boolean} params.isLiked - האם הפריט כבר אהוב על ידי המשתמש.
  * @returns {Promise<Object>} - אובייקט המכיל את ה-itemId, סך הלייקים החדש, וסטטוס הלייק החדש.
  */
-export const toggleVote = async ({ itemId, userId, itemType, isLiked }) => {
-  let response;
+export const toggleVote = async ({ itemId, itemType, isLiked }) => {
   if (isLiked) { // אם כבר אהוב, שלח DELETE כדי לבטל לייק
-    response = await axios.delete(`${BASE_URL}/votes/${userId}/${itemType}/${itemId}`);
+    // משתמשים בראוט הנכון של השרת
+    await axios.delete(`${BASE_URL}/votes/${itemType}/${itemId}`, {
+      withCredentials: true
+    });
   } else { // אם לא אהוב, שלח POST כדי להוסיף לייק
-    response = await axios.post(`${BASE_URL}/votes`, {
-      user_id: userId,
+    // שולחים את ערך ההצבעה ב-body של הבקשה
+    await axios.post(`${BASE_URL}/votes`, {
       item_id: itemId,
       item_type: itemType,
+      value: 1 // 1 עבור לייק
+    }, {
+      withCredentials: true
     });
   }
-  // השרת אמור להחזיר את סך הלייקים החדש
-  return { itemId, totalLikes: response.data.totalLikes, newLikedStatus: !isLiked };
+
+  // מכיוון שהשרת לא מחזיר את totalLikes, אנחנו מבצעים קריאה נוספת
+  const totalLikes = await fetchSinglePublicLikeCount({ itemId, itemType });
+
+  return { itemId, totalLikes, newLikedStatus: !isLiked };
 };
 
 /**
  * מאחזר את רשימת הפריטים שהמשתמש אהב.
- * @param {string} userId - ה-ID של המשתמש.
  * @returns {Promise<Array<Object>>} - מערך של אובייקטים { itemId, itemType }.
  */
-export const fetchUserLikes = async (userId) => {
-  const response = await axios.get(`${BASE_URL}/user/${userId}/likes`);
-  return response.data;
+export const fetchUserLikes = async () => {
+  // השתמש בראוט החדש והבטוח יותר
+  const response = await axios.get(`${BASE_URL}/votes/my-votes`, { withCredentials: true });
+  return response.data.votes;
 };
-
 /**
  * מאחזר את ספירות הלייקים הציבוריות עבור מספר פריטים.
  * (זו הפונקציה המקורית, שמאחזרת מפה של לייקים עבור מספר ID-ים).
@@ -62,10 +67,11 @@ export const fetchPublicLikesCounts = async ({ itemIds, itemType }) => {
  * @param {string} params.itemType - סוג הפריט.
  * @returns {Promise<number>} - ספירת הלייקים הכוללת (totalLikes).
  */
-export const fetchSinglePublicLikeCount = async ({ itemId, itemType }) => { // ✅ פונקציה חדשה
-  const response = await axios.get(`${BASE_URL}/votes/${itemType}/${itemId}`);
-  return response.data.totalLikes;
+export const fetchSinglePublicLikeCount = async ({ itemId, itemType }) => {
+  const response = await axios.get(`${BASE_URL}/votes/${itemType}/${itemId}/count`);
+  return response.data.count; // מחזיר את מספר הלייקים
 };
+
 
 
 const likesApi = {

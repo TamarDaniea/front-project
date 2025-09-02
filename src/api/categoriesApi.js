@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'http://localhost:3001/api/categories';
+const BASE_URL = 'http://localhost:3000/api/categories';
 
 /**
  * מאחזר את כל הקטגוריות מהשרת, עם אפשרות סינון לפי סוג.
@@ -22,6 +22,7 @@ export const fetchCategories = async (type = '') => {
  * @returns {Promise<Object>} - אובייקט הקטגוריה שנוצרה.
  */
 export const addCategory = async ({ name, type, userId }) => {
+  // הקוד הנוכחי כבר תואם לשרת, אין צורך בשינוי
   const response = await axios.post(BASE_URL, { name, type, userId });
   return response.data;
 };
@@ -36,6 +37,7 @@ export const addCategory = async ({ name, type, userId }) => {
  * @returns {Promise<Object>} - אובייקט הקטגוריה המעודכנת.
  */
 export const updateCategory = async ({ id, name, type, userId }) => {
+  // הקוד הנוכחי כבר תואם לשרת, אין צורך בשינוי
   const response = await axios.put(`${BASE_URL}/${id}`, { name, type, userId });
   return response.data;
 };
@@ -48,6 +50,7 @@ export const updateCategory = async ({ id, name, type, userId }) => {
  * @returns {Promise<Object>} - תגובת השרת (בדרך כלל ריקה עבור 204).
  */
 export const deleteCategory = async ({ id, userId }) => {
+  // הקוד הנוכחי כבר תואם לשרת, אין צורך בשינוי
   const response = await axios.delete(`${BASE_URL}/${id}`, { params: { userId } });
   return response.data;
 };

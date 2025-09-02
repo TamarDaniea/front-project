@@ -288,7 +288,7 @@ const SignUpForm = ({ onSignInClick }) => {
               </p>
             )}
           </div>
-          
+
           {/* Checkbox "Remember Me" */}
           <div className="flex items-center">
             <input

@@ -127,10 +127,11 @@ const PostList = () => {
   if (error) {
     return (
       <p className="text-red-600 text-center mt-6">
-        Error loading posts: {error}
+        Error loading posts: {error.message || JSON.stringify(error)}
       </p>
     );
-  } else if (posts.length === 0 && !loading) {
+  }
+  else if (posts.length === 0 && !loading) {
     return (
       <p className="text-center mt-8 text-gray-600">לא נמצאו פוסטים.</p>
     );
@@ -153,7 +154,7 @@ const PostList = () => {
       <CategoryFilter
         selectedCategory={selectedCategory}
         onCategoryChange={handleCategoryChange}
-        type="posts" 
+        type="posts"
       />
 
       <InfiniteScrollWrapper
